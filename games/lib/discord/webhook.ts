@@ -1,6 +1,6 @@
 import { getAdminClient } from "@/lib/supabase/admin";
 import { discordTimestamp } from "@/lib/time/format";
-import { findActivity, findGame } from "@/lib/games/catalogue";
+import { displayActivity, findActivity, findGame } from "@/lib/games/catalogue";
 import type { GameRow, ProfileRow, WebhookEvent } from "@/types/domain";
 import type { Database, Json } from "@/types/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -55,8 +55,9 @@ function heroImageForGame(game: GameRow): { url: string } | undefined {
 
 function gameContextLine(game: GameRow): string {
   const gameDef = findGame(game.game_slug);
-  const activity = findActivity(game.game_slug, game.activity_slug);
-  return `**${gameDef?.name ?? game.game_slug}** · ${activity?.name ?? game.activity_slug}`;
+  const name = `**${gameDef?.name ?? game.game_slug}**`;
+  const activity = displayActivity(game.game_slug, game.activity_slug);
+  return activity ? `${name} · ${activity.name}` : name;
 }
 
 /** Notes + game/activity line for embed description (Discord markdown). */
@@ -285,7 +286,6 @@ export async function dispatchGameWebhook(
   }
 
   const gameDef = findGame(game.game_slug);
-  const activity = findActivity(game.game_slug, game.activity_slug);
   const accent = gameDef?.accent ?? "acid";
   const colour = COLOURS[accent];
 

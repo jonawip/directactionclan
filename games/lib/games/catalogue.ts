@@ -24,15 +24,11 @@ export const GAMES: GameDefinition[] = [
     slug: "final-fantasy-14",
     name: "Final Fantasy 14",
     accent: "cyan",
+    // One mode only, so no mode picker or label: say what you're running in the title.
     activities: [
       {
-        slug: "ff14-light-party",
-        name: "Light party",
-        defaultMaxPlayers: 4,
-      },
-      {
-        slug: "ff14-full-party",
-        name: "Full party",
+        slug: "ff14-any",
+        name: "Any duty",
         defaultMaxPlayers: 8,
       },
     ],
@@ -113,6 +109,16 @@ export function findGame(gameSlug: string) {
 export function findActivity(gameSlug: string, activitySlug: string) {
   const game = findGame(gameSlug);
   return game?.activities.find((a) => a.slug === activitySlug);
+}
+
+/** Whether a game offers a choice of mode. Single-mode games never show one. */
+export function hasModeChoice(gameSlug: string) {
+  return (findGame(gameSlug)?.activities.length ?? 0) > 1;
+}
+
+/** The activity to show next to the game name, or undefined when there's no choice to show. */
+export function displayActivity(gameSlug: string, activitySlug: string) {
+  return hasModeChoice(gameSlug) ? findActivity(gameSlug, activitySlug) : undefined;
 }
 
 export function accentCssVar(accent: AccentColour): string {

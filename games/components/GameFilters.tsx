@@ -124,7 +124,7 @@ export function GameFilters({ isAuthed }: { isAuthed: boolean }) {
           onToggleGame={toggleGame}
         />
       </div>
-      {soleGame && activities.length > 0 && (
+      {soleGame && activities.length > 1 && (
         <div>
           <p className="filter-group-label sr-only">
             {uiCopy.filters.mode}

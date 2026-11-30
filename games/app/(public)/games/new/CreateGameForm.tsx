@@ -98,9 +98,11 @@ export function CreateGameForm({ timezone }: { timezone: string }) {
         </div>
       </fieldset>
       
+      <input type="hidden" name="activitySlug" value={activitySlug} />
+      {/* Only ask for a mode when the game has more than one. */}
+      {(game?.activities.length ?? 0) > 1 && (
       <fieldset className="chip-field">
         <legend>{uiCopy.postGame.mode}</legend>
-        <input type="hidden" name="activitySlug" value={activitySlug} />
         <div className="chip-row">
           {game?.activities.map((a) => (
             <button
@@ -115,7 +117,8 @@ export function CreateGameForm({ timezone }: { timezone: string }) {
           ))}
         </div>
       </fieldset>
-      
+      )}
+
       <div className="form-field">
         <label htmlFor="title">{uiCopy.postGame.title}</label>
         <input

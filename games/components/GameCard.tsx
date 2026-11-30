@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
-import { findActivity } from "@/lib/games/catalogue";
+import { displayActivity } from "@/lib/games/catalogue";
 import { GameName } from "@/components/GameName";
 import { LocalTime } from "@/components/LocalTime";
 import { SlotGrid } from "@/components/SlotGrid";
@@ -27,7 +27,7 @@ function statusClass(status: string): string {
 
 /** One game in the feed, laid out like a printed handbill: date block, then the details. */
 export function GameCard({ game, viewerTimezone }: Props) {
-  const activity = findActivity(game.game_slug, game.activity_slug);
+  const activity = displayActivity(game.game_slug, game.activity_slug);
   const titleId = `session-${game.id}-title`;
   const starts = new Date(game.starts_at);
   // Formatted in an explicit timezone, so server and browser always agree.

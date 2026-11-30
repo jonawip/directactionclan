@@ -7,7 +7,7 @@ import { MemberRank } from "@/components/MemberRank";
 import { SlotGrid } from "@/components/SlotGrid";
 import { fetchMemberStatsBatch } from "@/lib/gamification/stats";
 import { getOptionalUser } from "@/lib/auth/require";
-import { findActivity, findGame } from "@/lib/games/catalogue";
+import { displayActivity, findActivity, findGame } from "@/lib/games/catalogue";
 import { fetchGameById, fetchUpcomingGames } from "@/lib/games/queries";
 import { gamesOverlap } from "@/lib/games/rules";
 import { renderSimpleMarkdown } from "@/lib/markdown";
@@ -33,9 +33,10 @@ export async function generateMetadata({
 
   const gameDef = findGame(game.game_slug);
   const activity = findActivity(game.game_slug, game.activity_slug);
+  const shownActivity = displayActivity(game.game_slug, game.activity_slug);
   const title = `${game.title} · ${gameDef?.name ?? "Direct Action Games"}`;
   const description = [
-    activity?.name,
+    shownActivity?.name,
     gameDef?.name,
     `Hosted by ${game.creator.display_name}`,
   ]
@@ -103,7 +104,7 @@ export default async function GameDetailPage({
   }
 
   const gameDef = findGame(game.game_slug);
-  const activity = findActivity(game.game_slug, game.activity_slug);
+  const activity = displayActivity(game.game_slug, game.activity_slug);
   const isOwner = userId === game.created_by;
   const hasJoined = userId
     ? game.rsvps.some((r) => r.user_id === userId)
