@@ -13,10 +13,12 @@ export const uiCopy = {
   },
   feed: {
     title: "Upcoming games",
+    heading: { lead: "Upcoming", accent: "games" },
     subtitle: "Tap a game to see details and join.",
     emptyTitle: "No games posted yet",
     emptyBody: "Be the first to post one.",
     listLabel: "Upcoming games",
+    artCredit: { artist: "Käthe Kollwitz", work: "March of the Weavers, 1893–97" },
   },
   sessionCard: {
     starts: "Starts",
@@ -44,6 +46,7 @@ export const uiCopy = {
   },
   postGame: {
     pageTitle: "Post a game",
+    heading: { lead: "Post a", accent: "game" },
     game: "Game",
     mode: "What are you playing?",
     title: "Title",
@@ -111,10 +114,10 @@ export const uiCopy = {
   },
   leaderboard: {
     title: "Hall of chronically online",
+    heading: { lead: "Hall of", accent: "chronically online" },
     metaDescription:
       "Direct Action Games leaderboards: most sessions joined and posted.",
-    subtitle:
-      "Official ranks plus completely unserious titles. Cancelled games do not count. Touch grass optional.",
+    subtitle: "Touch grass.",
     joinedHeading: "Most sessions joined",
     hostedHeading: "Most sessions posted",
     sessionsJoined: "sessions joined",

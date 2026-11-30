@@ -48,16 +48,16 @@ export default async function ProfilePage() {
 
   return (
     <section>
-      <h1 className="font-display text-2xl text-[var(--acid)] mb-6">
+      <h1 className="page-heading">
         {uiCopy.profile.title}
       </h1>
       <MemberRank stats={stats} variant="card" />
       <RankLadder />
       <ProfileForm profile={profile} />
       <hr className="barcode" />
-      <h2 className="font-label text-xl mb-3">{uiCopy.profile.upcomingJoined}</h2>
+      <h2 className="section-title">{uiCopy.profile.upcomingJoined}</h2>
       <GameList items={upcomingJoined} empty={uiCopy.profile.noJoined} />
-      <h2 className="font-label text-xl mb-3 mt-8">
+      <h2 className="section-title">
         {uiCopy.profile.upcomingHosted}
       </h2>
       <GameList items={hosted ?? []} empty={uiCopy.profile.noHosted} />

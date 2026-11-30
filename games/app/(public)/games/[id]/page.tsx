@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CardHero } from "@/components/CardHero";
 import { GameName } from "@/components/GameName";
 import { LocalTime } from "@/components/LocalTime";
 import { MemberRank } from "@/components/MemberRank";
 import { SlotGrid } from "@/components/SlotGrid";
 import { fetchMemberStatsBatch } from "@/lib/gamification/stats";
 import { getOptionalUser } from "@/lib/auth/require";
-import { accentCssVar, findActivity, findGame } from "@/lib/games/catalogue";
+import { findActivity, findGame } from "@/lib/games/catalogue";
 import { fetchGameById, fetchUpcomingGames } from "@/lib/games/queries";
 import { gamesOverlap } from "@/lib/games/rules";
 import { renderSimpleMarkdown } from "@/lib/markdown";
@@ -119,27 +118,15 @@ export default async function GameDetailPage({
   const otherRsvps = game.rsvps.filter((r) => r.user_id !== game.created_by);
   const canEditCore = otherRsvps.length === 0;
 
-  const accent = gameDef?.accent ?? "acid";
-  const heroSrc = activity?.heroSrc;
-
   const crewIds = [...new Set(game.rsvps.map((r) => r.user_id))];
   const memberStats = await fetchMemberStatsBatch(supabase, crewIds);
   const hostStats = memberStats.get(game.created_by);
 
   return (
     <article>
-      {heroSrc ? (
-        <CardHero src={heroSrc} accent={accent} variant="detail" />
-      ) : (
-        <div
-          className="card-accent mb-4"
-          style={{ background: accentCssVar(accent) }}
-          aria-hidden
-        />
-      )}
       <header className="page-header">
-        <p className="text-[var(--fg-dim)] text-lg flex flex-wrap items-center gap-x-2 gap-y-1">
-          {gameDef && <GameName gameSlug={game.game_slug} size={22} />}
+        <p className="page-kicker">
+          {gameDef && <GameName gameSlug={game.game_slug} />}
           {activity && (
             <>
               <span aria-hidden>·</span>
@@ -147,13 +134,13 @@ export default async function GameDetailPage({
             </>
           )}
         </p>
-        <h1 className="font-display page-heading m-0 mt-3">
+        <h1 className="page-heading">
           {game.title}
         </h1>
-        <p className="m-0 mt-4">
+        <p className="page-when">
           <LocalTime iso={game.starts_at} timezone={timezone} />
         </p>
-        <p className="text-sm text-[var(--fg-dim)] m-0 mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="page-meta">
           <span>
             {uiCopy.detail.hostedBy}{" "}
             {game.creator.handle ? (
@@ -194,33 +181,39 @@ export default async function GameDetailPage({
         />
       )}
 
-      <section className="detail-section">
-        <h2 className="font-label text-xl">{uiCopy.detail.players}</h2>
+      <section className="detail-section sheet" aria-labelledby="players-title">
+        <div className="sheet-head">
+          <h2 id="players-title" className="sheet-title">
+            {uiCopy.detail.players}
+          </h2>
+          <span className="sheet-count">
+            {game.rsvps.length} of {game.max_players}
+          </span>
+        </div>
         <SlotGrid
           maxPlayers={game.max_players}
           rsvps={game.rsvps}
           memberStats={memberStats}
         />
+        <GameActions
+          gameId={game.id}
+          isOwner={isOwner}
+          hasJoined={hasJoined}
+          status={game.status}
+          isAuthed={!!userId}
+          canEditCore={canEditCore}
+          timezone={timezone}
+          gameSlug={game.game_slug}
+          activitySlug={game.activity_slug}
+          initial={{
+            title: game.title,
+            description: game.description,
+            startsAt: game.starts_at,
+            durationMinutes: game.duration_minutes,
+            maxPlayers: game.max_players,
+          }}
+        />
       </section>
-
-      <GameActions
-        gameId={game.id}
-        isOwner={isOwner}
-        hasJoined={hasJoined}
-        status={game.status}
-        isAuthed={!!userId}
-        canEditCore={canEditCore}
-        timezone={timezone}
-        gameSlug={game.game_slug}
-        activitySlug={game.activity_slug}
-        initial={{
-          title: game.title,
-          description: game.description,
-          startsAt: game.starts_at,
-          durationMinutes: game.duration_minutes,
-          maxPlayers: game.max_players,
-        }}
-      />
     </article>
   );
 }

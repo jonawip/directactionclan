@@ -5,26 +5,41 @@ export type ActivityTemplate = {
   slug: string;
   name: string;
   defaultMaxPlayers: number;
-  heroSrc: string;
+  /** Only used for the image on Discord announcements; the site itself shows no game art. */
+  heroSrc?: string;
   description?: string;
 };
 
 export type GameDefinition = {
   slug: string;
   name: string;
-  iconSrc: string;
   accent: AccentColour;
   activities: ActivityTemplate[];
 };
 
-const ICON_BASE = "/images/icons";
 const HERO_BASE = "/images/games";
 
 export const GAMES: GameDefinition[] = [
   {
+    slug: "final-fantasy-14",
+    name: "Final Fantasy 14",
+    accent: "cyan",
+    activities: [
+      {
+        slug: "ff14-light-party",
+        name: "Light party",
+        defaultMaxPlayers: 4,
+      },
+      {
+        slug: "ff14-full-party",
+        name: "Full party",
+        defaultMaxPlayers: 8,
+      },
+    ],
+  },
+  {
     slug: "marathon",
     name: "Marathon",
-    iconSrc: `${ICON_BASE}/Marathon_Logo.svg`,
     accent: "acid",
     activities: [
       {
@@ -42,9 +57,20 @@ export const GAMES: GameDefinition[] = [
     ],
   },
   {
+    slug: "deadlock",
+    name: "Deadlock",
+    accent: "acid",
+    activities: [
+      {
+        slug: "deadlock-match",
+        name: "Match",
+        defaultMaxPlayers: 6,
+      },
+    ],
+  },
+  {
     slug: "destiny2",
     name: "Destiny 2",
-    iconSrc: `${ICON_BASE}/destiny2.svg`,
     accent: "pink",
     activities: [
       {
@@ -63,56 +89,11 @@ export const GAMES: GameDefinition[] = [
         description:
           "Three-player. Sundered Doctrine, Equilibrium, Vesper's Host, Warlord's Ruin, and the rest of the catalogue.",
       },
-      {
-        slug: "d2-pantheon",
-        name: "Pantheon",
-        defaultMaxPlayers: 3,
-        heroSrc: d2HeroForActivity("d2-pantheon")!,
-        description:
-          "Pantheon 2.0 boss rush. First slates from 9 June; full gauntlet from 13 June; featured rotations from 16 June.",
-      },
-      {
-        slug: "d2-monument",
-        name: "Monument of Triumph",
-        defaultMaxPlayers: 3,
-        heroSrc: d2HeroForActivity("d2-monument")!,
-        description:
-          "Monument of Triumph week: Sparrow Racing League, Solstice, Legendary Marks, Director tour, or other launch activities.",
-      },
-    ],
-  },
-  {
-    slug: "arc-raiders",
-    name: "Arc Raiders",
-    iconSrc: `${ICON_BASE}/arc_raiders_logo.png`,
-    accent: "cyan",
-    activities: [
-      {
-        slug: "arc-trio",
-        name: "Raid",
-        defaultMaxPlayers: 3,
-        heroSrc: `${HERO_BASE}/arc-raid.png`,
-      },
-    ],
-  },
-  {
-    slug: "slay-the-spire-2",
-    name: "Slay the Spire 2",
-    iconSrc: `${ICON_BASE}/slay-the-spire-2.ico`,
-    accent: "acid",
-    activities: [
-      {
-        slug: "sts2-coop",
-        name: "Co-op climb",
-        defaultMaxPlayers: 4,
-        heroSrc: `${HERO_BASE}/slay-the-spire.png`,
-      },
     ],
   },
   {
     slug: "friendslop",
-    name: "Friendslop (casual)",
-    iconSrc: `${ICON_BASE}/friendslop.svg`,
+    name: "Anything else",
     accent: "pink",
     activities: [
       {

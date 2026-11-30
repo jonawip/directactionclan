@@ -109,12 +109,12 @@ export function GameFilters({ isAuthed }: { isAuthed: boolean }) {
   const activities = gameDef?.activities ?? [];
 
   return (
-    <fieldset className="filter-panel border border-[var(--line)]" disabled={pending}>
-      <legend className="filter-legend font-label text-lg text-[var(--fg-dim)]">
+    <fieldset className="filter-panel" disabled={pending}>
+      <legend className="filter-legend">
         {uiCopy.filters.legend}
       </legend>
       <div>
-        <p className="filter-group-label text-xs text-[var(--fg-dim)] uppercase">
+        <p className="filter-group-label sr-only">
           {uiCopy.filters.game}
         </p>
         <GameFilterButtons
@@ -126,7 +126,7 @@ export function GameFilters({ isAuthed }: { isAuthed: boolean }) {
       </div>
       {soleGame && activities.length > 0 && (
         <div>
-          <p className="filter-group-label text-xs text-[var(--fg-dim)] uppercase">
+          <p className="filter-group-label sr-only">
             {uiCopy.filters.mode}
           </p>
           <div className="filter-actions">
@@ -134,7 +134,7 @@ export function GameFilters({ isAuthed }: { isAuthed: boolean }) {
               <button
                 key={a.slug}
                 type="button"
-                className={`btn text-xs ${selectedActivity === a.slug ? "btn-primary" : ""}`}
+                className={`chip ${selectedActivity === a.slug ? "chip--on" : ""}`}
                 onClick={() => selectActivity(a.slug)}
                 aria-pressed={selectedActivity === a.slug}
               >
@@ -179,7 +179,7 @@ export function GameFilters({ isAuthed }: { isAuthed: boolean }) {
         {(fromDate || toDate) && (
           <button
             type="button"
-            className="btn text-xs self-end"
+            className="chip self-end"
             onClick={() =>
               pushFilters({
                 ...baseState(),
@@ -241,7 +241,7 @@ function GameFilterButtons({
     <div className="filter-actions">
       <button
         type="button"
-        className={`btn text-xs ${showAll ? "btn-primary" : ""}`}
+        className={`chip ${showAll ? "chip--on" : ""}`}
         onClick={onShowAll}
         aria-pressed={showAll}
       >
@@ -251,16 +251,11 @@ function GameFilterButtons({
         <button
           key={g.slug}
           type="button"
-          className={`filter-game-btn btn text-xs ${selectedGames.includes(g.slug) ? "btn-primary" : ""}`}
+          className={`filter-game-btn chip ${selectedGames.includes(g.slug) ? "chip--on" : ""}`}
           onClick={() => onToggleGame(g.slug)}
           aria-pressed={selectedGames.includes(g.slug)}
         >
-          <GameName
-            gameSlug={g.slug}
-            size={16}
-            iconTone={selectedGames.includes(g.slug) ? "contrast" : "accent"}
-            labelClassName="game-name-label"
-          />
+          <GameName gameSlug={g.slug} className="game-name-label" />
         </button>
       ))}
     </div>

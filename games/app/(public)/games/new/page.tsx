@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth/require";
 import { uiCopy } from "@/lib/ui/copy";
 import { createClient } from "@/lib/supabase/server";
+import { PageHeading } from "@/components/PageHeading";
 import { CreateGameForm } from "./CreateGameForm";
 
 export default async function NewGamePage() {
@@ -13,10 +14,10 @@ export default async function NewGamePage() {
     .single();
 
   return (
-    <section>
-      <h1 className="page-title font-display text-2xl text-[var(--acid)]">
-        {uiCopy.postGame.pageTitle}
-      </h1>
+    <section className="narrow">
+      <header className="page-header">
+        <PageHeading {...uiCopy.postGame.heading} />
+      </header>
       <CreateGameForm timezone={profile?.timezone ?? "Europe/London"} />
     </section>
   );

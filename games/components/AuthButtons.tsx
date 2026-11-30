@@ -9,7 +9,7 @@ export async function AuthButtons() {
 
   if (!user) {
     return (
-      <Link href="/login" className="btn text-sm">
+      <Link href="/login" className="nav-link">
         Sign in
       </Link>
     );
@@ -17,7 +17,7 @@ export async function AuthButtons() {
 
   return (
     <form action="/auth/signout" method="post">
-      <button type="submit" className="btn text-sm">
+      <button type="submit" className="nav-link">
         Sign out
       </button>
     </form>

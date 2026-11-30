@@ -1,0 +1,74 @@
+---
+import '../styles/canvas.css';
+import Colophon from '../components/canvas/Colophon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const { title, description, schema } = Astro.props;
+
+const canonicalHref = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const ogImageHref = Astro.site ? new URL('/da-logo.svg', Astro.site).href : null;
+const schemaItems = Array.isArray(schema) ? schema : schema ? [schema] : [];
+const pageSchema = canonicalHref
+  ? [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalHref }]
+  : [];
+const fullSchema = [...pageSchema, ...schemaItems];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#12100e" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Direct Action" />
+    {canonicalHref && <meta property="og:url" content={canonicalHref} />}
+    {ogImageHref && <meta property="og:image" content={ogImageHref} />}
+    {ogImageHref && <meta property="og:image:alt" content="Direct Action logo" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageHref && <meta name="twitter:image" content={ogImageHref} />}
+    {canonicalHref && <link rel="canonical" href={canonicalHref} />}
+    {fullSchema.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(fullSchema)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/da-logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=League+Gothic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="canvas">
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <!-- Two filters: a bristly edge for the paint swipe, a ragged edge for torn paper. -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="bristle" x="-10%" y="-40%" width="120%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.55" numOctaves="2" seed="7" result="n"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      <filter id="tear" x="-5%" y="-60%" width="110%" height="220%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.02" numOctaves="3" seed="11" result="n"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>
+
+    <slot />
+    <Colophon />
+  </body>
+</html>

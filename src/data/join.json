@@ -1,0 +1,49 @@
+{
+  "seo": {
+    "title": "Join Direct Action | Leftist, anti-fascist gaming Discord",
+    "description": "Join Direct Action on Discord. No application form. What to expect on your first night, how voice chat works, and who is welcome."
+  },
+  "headingHtml": "Come <em>say hi.</em>",
+  "lede": "We have no application form. Just show up.",
+  "button": "Open Discord",
+  "firstNight": {
+    "headingHtml": "Your first day <em>in the discord.</em>",
+    "steps": [
+      {
+        "title": "Hop in",
+        "body": "One link, straight in. Say hello when you feel like it."
+      },
+      {
+        "title": "Look around",
+        "body": "Skim our channels and introduce yourself if you want."
+      },
+      {
+        "title": "Mic up",
+        "body": "Most games need a mic."
+      },
+      {
+        "title": "Play",
+        "body": "Check pings or ask who is on."
+      }
+    ],
+    "note": "No fancy gear needed."
+  },
+  "faq": {
+    "headingHtml": "Quick <em>answers</em>",
+    "items": [
+      {
+        "question": "What is Direct Action?",
+        "answer": "Direct Action is a leftist, anti-fascist gaming Discord. We play video games together and look after each other."
+      },
+      {
+        "question": "Do I need a microphone to join?",
+        "answer": "You can join without speaking straight away, but most sessions use voice chat. A basic mic is enough to get started."
+      },
+      {
+        "question": "Who is welcome in this server?",
+        "answer": "We welcome players who support anti-racist, anti-fascist, and LGBTQ-inclusive spaces. Mutual respect is a requirement."
+      }
+    ],
+    "link": "Read what we care about"
+  }
+}

@@ -11,11 +11,9 @@ type Props = {
 export function GameFeed({ games, viewerTimezone }: Props) {
   if (games.length === 0) {
     return (
-      <section className="empty-state border border-dashed border-[var(--line)] text-center">
-        <p className="font-display text-2xl text-[var(--fg-dim)] m-0">
-          {uiCopy.feed.emptyTitle}
-        </p>
-        <p className="text-[var(--fg-dim)] m-0">{uiCopy.feed.emptyBody}</p>
+      <section className="empty-state">
+        <p className="empty-state-title">{uiCopy.feed.emptyTitle}</p>
+        <p>{uiCopy.feed.emptyBody}</p>
         <Link href="/games/new" className="btn btn-primary">
           {uiCopy.nav.postGame}
         </Link>
@@ -26,11 +24,7 @@ export function GameFeed({ games, viewerTimezone }: Props) {
   return (
     <section className="game-feed" aria-label={uiCopy.feed.listLabel}>
       {games.map((game) => (
-        <GameCard
-          key={game.id}
-          game={game}
-          viewerTimezone={viewerTimezone}
-        />
+        <GameCard key={game.id} game={game} viewerTimezone={viewerTimezone} />
       ))}
     </section>
   );

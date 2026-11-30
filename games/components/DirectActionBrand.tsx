@@ -1,45 +1,20 @@
 import { uiCopy } from "@/lib/ui/copy";
 
-type Variant = "product" | "clan";
-
 type Props = {
-  variant?: Variant;
-  logoSize?: number;
   className?: string;
-  wordmarkClassName?: string;
 };
 
-export function DirectActionBrand({
-  variant = "product",
-  logoSize = 32,
-  className = "",
-  wordmarkClassName = "",
-}: Props) {
-  const { logoSrc, clanName, productName } = uiCopy.brand;
-  const label = variant === "product" ? productName : clanName;
-  const showGamesSuffix = variant === "product";
+/** The mark and "Direct Action Games" wordmark. The mark is tinted with a CSS mask (see .da-brand-mark). */
+export function DirectActionBrand({ className = "" }: Props) {
+  const { clanName, productName } = uiCopy.brand;
 
   return (
     <span className={`da-brand ${className}`.trim()}>
-      <img
-        src={logoSrc}
-        alt=""
-        width={logoSize}
-        height={logoSize}
-        className="da-brand-logo"
-        decoding="async"
-      />
-      <span className={`da-brand-wordmark font-display ${wordmarkClassName}`.trim()}>
-        {showGamesSuffix ? (
-          <>
-            {clanName}{" "}
-            <span className="da-brand-suffix">Games</span>
-          </>
-        ) : (
-          clanName
-        )}
+      <span className="da-brand-mark" aria-hidden />
+      <span className="da-brand-wordmark" aria-hidden>
+        {clanName} <span className="da-brand-suffix">Games</span>
       </span>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{productName}</span>
     </span>
   );
 }

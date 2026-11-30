@@ -66,14 +66,14 @@ export default async function PublicProfilePage({ params }: Params) {
           />
         ) : (
           <span
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--bg-3)] text-2xl font-display text-[var(--acid)]"
+            className="profile-avatar-fallback"
             aria-hidden
           >
             {(profile.display_name[0] ?? "?").toUpperCase()}
           </span>
         )}
         <div>
-          <h1 className="font-display text-2xl text-[var(--acid)] m-0">
+          <h1 className="page-heading">
             {uiCopy.profile.memberTitle(profile.display_name)}
           </h1>
           {profile.handle && (
@@ -99,9 +99,9 @@ export default async function PublicProfilePage({ params }: Params) {
       <hr className="barcode" />
       <MemberRank stats={stats} variant="card" />
       {isSelf && <RankLadder />}
-      <h2 className="font-label text-xl mb-3 mt-8">{uiCopy.profile.memberJoined}</h2>
+      <h2 className="section-title">{uiCopy.profile.memberJoined}</h2>
       <GameList items={upcomingJoined} empty={uiCopy.profile.memberNoJoined} />
-      <h2 className="font-label text-xl mb-3 mt-8">
+      <h2 className="section-title">
         {uiCopy.profile.memberHosted}
       </h2>
       <GameList items={hosted ?? []} empty={uiCopy.profile.memberNoHosted} />

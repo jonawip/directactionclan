@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LeaderboardBoard } from "@/components/LeaderboardBoard";
+import { PageHeading } from "@/components/PageHeading";
 import { fetchLeaderboards } from "@/lib/gamification/leaderboard";
 import { createClient } from "@/lib/supabase/server";
 import { uiCopy } from "@/lib/ui/copy";
@@ -16,14 +17,9 @@ export default async function LeaderboardPage() {
   return (
     <section>
       <header className="page-header">
-        <h1 className="font-display page-heading text-[var(--acid)] m-0">
-          {uiCopy.leaderboard.title}
-        </h1>
-        <p className="text-[var(--fg-dim)] m-0 mt-3 max-w-xl">
-          {uiCopy.leaderboard.subtitle}
-        </p>
+        <PageHeading {...uiCopy.leaderboard.heading} />
+        <p className="page-lede">{uiCopy.leaderboard.subtitle}</p>
       </header>
-      <hr className="barcode" />
       <LeaderboardGrid joined={joined} hosted={hosted} />
     </section>
   );
@@ -37,9 +33,9 @@ function LeaderboardGrid({
   hosted: Parameters<typeof LeaderboardBoard>[0]["board"];
 }) {
   return (
-    <div className="leaderboard-grid">
+    <div className="sheet sheet--bleed leaderboard-grid">
       <section aria-labelledby="board-joined">
-        <h2 id="board-joined" className="font-label text-xl mb-4">
+        <h2 id="board-joined" className="sheet-title">
           {uiCopy.leaderboard.joinedHeading}
         </h2>
         <LeaderboardBoard
@@ -49,7 +45,7 @@ function LeaderboardGrid({
         />
       </section>
       <section aria-labelledby="board-hosted">
-        <h2 id="board-hosted" className="font-label text-xl mb-4">
+        <h2 id="board-hosted" className="sheet-title">
           {uiCopy.leaderboard.hostedHeading}
         </h2>
         <LeaderboardBoard

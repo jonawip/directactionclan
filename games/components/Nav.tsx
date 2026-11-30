@@ -7,31 +7,27 @@ export function Nav() {
   return (
     <header className="site-nav">
       <nav className="site-nav-inner" aria-label="Main">
-        <Link href="/" className="da-brand-link no-underline">
-          <DirectActionBrand
-            className="da-brand--nav"
-            logoSize={24}
-            wordmarkClassName="text-sm"
-          />
+        <Link href="/" className="da-brand-link">
+          <DirectActionBrand />
         </Link>
-        <ul className="site-nav-actions list-none m-0 p-0">
+        <ul className="site-nav-actions">
           <li>
-            <Link href="/games/new" className="btn btn-primary text-sm">
-              {uiCopy.nav.postGame}
-            </Link>
-          </li>
-          <li>
-            <Link href="/leaderboard" className="btn text-sm">
+            <Link href="/leaderboard" className="nav-link">
               {uiCopy.nav.leaderboard}
             </Link>
           </li>
           <li>
-            <Link href="/profile" className="btn text-sm">
+            <Link href="/profile" className="nav-link">
               {uiCopy.nav.profile}
             </Link>
           </li>
           <li>
             <AuthButtons />
+          </li>
+          <li>
+            <Link href="/games/new" className="btn btn-primary">
+              {uiCopy.nav.postGame}
+            </Link>
           </li>
         </ul>
       </nav>

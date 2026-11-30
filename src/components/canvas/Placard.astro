@@ -1,0 +1,18 @@
+---
+import type { Artwork } from '../../data/art.ts';
+
+interface Props {
+  artwork: Artwork;
+  as?: 'p' | 'figcaption';
+  /** Dark backing, for when the placard sits on top of a painting. */
+  boxed?: boolean;
+}
+
+const { artwork, as: Tag = 'p', boxed = false } = Astro.props;
+---
+
+<Tag class:list={['placard', boxed && 'placard--boxed']}>
+  <span class="artist">{artwork.artist}</span>
+  <span class="work">{artwork.work}</span>
+  <span class="note">{artwork.note}</span>
+</Tag>

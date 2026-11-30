@@ -7,6 +7,7 @@ import type { RsvpWithProfile } from "@/types/domain";
 type Props = {
   maxPlayers: number;
   rsvps: RsvpWithProfile[];
+  /** "card" is the compact row of circles on a feed card; "default" is the full player list. */
   variant?: "default" | "card";
   memberStats?: Map<string, MemberStats>;
 };
@@ -17,78 +18,85 @@ export function SlotGrid({
   variant = "default",
   memberStats,
 }: Props) {
-  const slots = Array.from({ length: maxPlayers }, (_, i) => {
-    const rsvp = rsvps[i];
-    return rsvp ?? null;
-  });
+  const slots = Array.from({ length: maxPlayers }, (_, i) => rsvps[i] ?? null);
+  const label = uiCopy.sessionCard.slotFilledAria(rsvps.length, maxPlayers);
 
-  const gridClass =
-    variant === "card"
-      ? "slot-grid slot-grid--card grid grid-cols-2 list-none m-0 p-0 sm:grid-cols-3 md:grid-cols-4"
-      : "slot-grid grid grid-cols-2 list-none m-0 p-0 sm:grid-cols-3 md:grid-cols-4";
+  if (variant === "card") {
+    return (
+      <ul className="slot-dots" aria-label={label}>
+        {slots.map((rsvp, index) =>
+          rsvp ? (
+            <li
+              key={rsvp.user_id}
+              className="slot-dot slot-dot--filled"
+              title={playerName(rsvp)}
+            >
+              <Avatar rsvp={rsvp} size={36} />
+            </li>
+          ) : (
+            <li
+              key={`empty-${index}`}
+              className="slot-dot slot-dot--empty"
+              title={uiCopy.sessionCard.slotAvailable}
+            >
+              <span aria-hidden>+</span>
+            </li>
+          ),
+        )}
+      </ul>
+    );
+  }
 
   return (
-    <ul
-      className={gridClass}
-      aria-label={`${rsvps.length} of ${maxPlayers} slots filled`}
-    >
-      {slots.map((rsvp, index) => (
-        <li
-          key={rsvp?.user_id ?? `empty-${index}`}
-          className={
-            rsvp
-              ? "slot-grid-item slot-grid-item--filled flex items-center gap-3"
-              : "slot-grid-item slot-grid-item--empty flex items-center gap-2"
-          }
-        >
-          {rsvp ? (
-            <>
-              {rsvp.profiles.avatar_url ? (
-                <img
-                  src={rsvp.profiles.avatar_url}
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="rounded-full"
-                />
-              ) : (
-                <span
-                  className="slot-grid-avatar flex h-6 w-6 items-center justify-center rounded-full"
-                  aria-hidden
-                >
-                  {(rsvp.profiles.display_name[0] ?? "?").toUpperCase()}
-                </span>
-              )}
-              <span className="slot-grid-player truncate">
-                <span className="slot-grid-name">
-                  {rsvp.profiles.handle ? (
-                    <Link href={`/profile/${rsvp.profiles.handle}`}>
-                      @{rsvp.profiles.handle}
-                    </Link>
-                  ) : (
-                    rsvp.profiles.display_name
-                  )}
-                </span>
-                {memberStats?.get(rsvp.user_id) && (
-                  <MemberRank
-                    stats={memberStats.get(rsvp.user_id)!}
-                    variant="compact"
-                  />
+    <ul className="slot-grid" aria-label={label}>
+      {slots.map((rsvp, index) =>
+        rsvp ? (
+          <li key={rsvp.user_id} className="slot-grid-item slot-grid-item--filled">
+            <span className="slot-dot slot-dot--filled" aria-hidden>
+              <Avatar rsvp={rsvp} size={40} />
+            </span>
+            <span className="slot-grid-player">
+              <span className="slot-grid-name">
+                {rsvp.profiles.handle ? (
+                  <Link href={`/profile/${rsvp.profiles.handle}`}>
+                    @{rsvp.profiles.handle}
+                  </Link>
+                ) : (
+                  rsvp.profiles.display_name
                 )}
               </span>
-            </>
-          ) : (
-            <>
-              <span className="slot-grid-empty-icon" aria-hidden>
-                +
-              </span>
-              <span className="slot-grid-empty-label font-label">
-                {uiCopy.sessionCard.slotAvailable}
-              </span>
-            </>
-          )}
-        </li>
-      ))}
+              {memberStats?.get(rsvp.user_id) && (
+                <MemberRank
+                  stats={memberStats.get(rsvp.user_id)!}
+                  variant="compact"
+                />
+              )}
+            </span>
+          </li>
+        ) : (
+          <li key={`empty-${index}`} className="slot-grid-item slot-grid-item--empty">
+            <span className="slot-dot slot-dot--empty" aria-hidden>
+              +
+            </span>
+            <span className="slot-grid-empty-label">
+              {uiCopy.sessionCard.slotAvailable}
+            </span>
+          </li>
+        ),
+      )}
     </ul>
   );
+}
+
+function playerName(rsvp: RsvpWithProfile): string {
+  return rsvp.profiles.handle
+    ? `@${rsvp.profiles.handle}`
+    : rsvp.profiles.display_name;
+}
+
+function Avatar({ rsvp, size }: { rsvp: RsvpWithProfile; size: number }) {
+  if (rsvp.profiles.avatar_url) {
+    return <img src={rsvp.profiles.avatar_url} alt="" width={size} height={size} />;
+  }
+  return <>{(rsvp.profiles.display_name[0] ?? "?").toUpperCase()}</>;
 }

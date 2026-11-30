@@ -1,59 +1,34 @@
 {
-  "introHtml": "Marathon is our main game right now, but we play more than that. Honestly? <strong>The games are an excuse to hang out with people who give a shit.</strong> Here is what's in rotation.",
-  "featured": {
-    "name": "Marathon",
-    "tag": "Primary op",
-    "tagVariant": "live",
-    "format": "Extraction",
-    "publisher": "Bungie",
-    "year": "2026",
-    "schedule": "Most evenings, UK",
-    "who": "Regulars and new folk; trios when we can",
-    "platforms": "PC // PS5 // Xbox Series X|S",
-    "linkLabel": "Official site",
-    "link": "https://www.marathonthegame.com/",
-    "bodyHtml": "<p>Our main thing: Runners, loot, rival squads, things that want us dead.</p><p>Stay in comms, watch angles, stick with your trio. New or old... we got space.</p>"
+  "seo": {
+    "title": "What we play | Direct Action",
+    "description": "The games Direct Action is playing at the moment. No main game: we play whatever is good, together."
   },
+  "headingHtml": "We play whatever is <em>good.</em>",
+  "introHtml": "Here is what people are playing at the moment.",
   "games": [
     {
-      "name": "Arc Raiders",
-      "tag": "Extraction",
-      "format": "Extraction shooter",
-      "schedule": "Weekends, ad hoc",
-      "who": "Loud, tense, fun",
-      "platforms": "PC",
-      "linkLabel": "Site",
-      "link": "https://arcraiders.com/"
+      "name": "Grand Theft Auto 6",
+      "format": "Open world RPG"
     },
     {
-      "name": "Slay the Spire 2",
-      "tag": "Deckbuilder",
-      "format": "Roguelike deckbuilder",
-      "schedule": "Evenings",
-      "who": "Spire nerds",
-      "platforms": "PC",
-      "linkLabel": "Steam",
-      "link": "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/"
+      "name": "Final Fantasy 14",
+      "format": "MMO"
+    },
+    {
+      "name": "Marathon",
+      "format": "Extraction Shooter"
+    },
+    {
+      "name": "Deadlock",
+      "format": "Hero shooter"
     },
     {
       "name": "Destiny 2",
-      "tag": "Looter shooter",
-      "format": "Co-op PvE",
-      "schedule": "Seasonal, see Discord",
-      "who": "Guardians who still love the grind",
-      "platforms": "PC // PlayStation // Xbox",
-      "linkLabel": "Bungie",
-      "link": "https://www.bungie.net/7/en/destiny"
+      "format": "Co-op PvE"
     },
     {
-      "name": "Friendslop",
-      "tag": "Casual",
-      "format": "Co-op / party games",
-      "schedule": "When people feel like it",
-      "who": "Anyone after a laugh",
-      "platforms": "Whatever folks have",
-      "linkLabel": "",
-      "link": ""
+      "name": "And more",
+      "format": "Whatever people fancy. Ask in Discord."
     }
   ]
 }

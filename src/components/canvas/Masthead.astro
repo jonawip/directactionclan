@@ -1,0 +1,25 @@
+---
+import { GAMES_SITE_URL } from '../../constants.ts';
+
+interface Props {
+  /** Sit on top of the artwork below instead of taking its own row. */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (p: string) => (pathname === p ? 'page' : undefined);
+---
+
+<div class:list={['masthead', overlay && 'masthead--overlay']}>
+  <a class="wordmark" href="/" aria-label="Direct Action home">
+    <span class="mark" aria-hidden="true"></span>
+    Direct Action
+  </a>
+  <nav aria-label="Site">
+    <a href="/doctrine" aria-current={current('/doctrine')}>Values</a>
+    <a class="optional" href="/rotation" aria-current={current('/rotation')}>Games</a>
+    <a class="optional" href={GAMES_SITE_URL} rel="noopener noreferrer">Sessions</a>
+    <a href="/join" aria-current={current('/join')}>Join</a>
+  </nav>
+</div>

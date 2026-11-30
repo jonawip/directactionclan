@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { GameName } from "@/components/GameName";
 import { GAMES } from "@/lib/games/catalogue";
 import {
   defaultStartParts,
@@ -74,51 +73,48 @@ export function CreateGameForm({ timezone }: { timezone: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg">
+    <form onSubmit={handleSubmit} className="sheet form-sheet">
       {error && (
-        <p role="alert" className="text-[var(--pink)] mb-4">
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}
       
-      <div className="form-field">
-        <label htmlFor="gameSlug">{uiCopy.postGame.game}</label>
-        {game && (
-          <p className="mb-2">
-            <GameName gameSlug={gameSlug} size={24} />
-          </p>
-        )}
-        <select
-          id="gameSlug"
-          name="gameSlug"
-          value={gameSlug}
-          onChange={(e) => onGameChange(e.target.value)}
-          required
-        >
+      <fieldset className="chip-field">
+        <legend>{uiCopy.postGame.game}</legend>
+        <input type="hidden" name="gameSlug" value={gameSlug} />
+        <div className="chip-row">
           {GAMES.map((g) => (
-            <option key={g.slug} value={g.slug}>
+            <button
+              key={g.slug}
+              type="button"
+              className={`chip ${g.slug === gameSlug ? "chip--on" : ""}`}
+              aria-pressed={g.slug === gameSlug}
+              onClick={() => onGameChange(g.slug)}
+            >
               {g.name}
-            </option>
+            </button>
           ))}
-        </select>
-      </div>
+        </div>
+      </fieldset>
       
-      <div className="form-field">
-        <label htmlFor="activitySlug">{uiCopy.postGame.mode}</label>
-        <select
-          id="activitySlug"
-          name="activitySlug"
-          value={activitySlug}
-          onChange={(e) => onActivityChange(e.target.value)}
-          required
-        >
+      <fieldset className="chip-field">
+        <legend>{uiCopy.postGame.mode}</legend>
+        <input type="hidden" name="activitySlug" value={activitySlug} />
+        <div className="chip-row">
           {game?.activities.map((a) => (
-            <option key={a.slug} value={a.slug}>
+            <button
+              key={a.slug}
+              type="button"
+              className={`chip ${a.slug === activitySlug ? "chip--on" : ""}`}
+              aria-pressed={a.slug === activitySlug}
+              onClick={() => onActivityChange(a.slug)}
+            >
               {a.name}
-            </option>
+            </button>
           ))}
-        </select>
-      </div>
+        </div>
+      </fieldset>
       
       <div className="form-field">
         <label htmlFor="title">{uiCopy.postGame.title}</label>
@@ -141,7 +137,7 @@ export function CreateGameForm({ timezone }: { timezone: string }) {
         />
       </div>
       <fieldset className="start-fieldset border-0 p-0 m-0 min-w-0">
-        <legend className="font-label text-lg text-[var(--fg-dim)] block w-full">
+        <legend>
           {uiCopy.postGame.when(timezone)}
         </legend>
         <div className="start-fieldset-grid grid grid-cols-1 sm:grid-cols-2">

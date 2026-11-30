@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { GameFeed } from "@/components/GameFeed";
 import { GameFilters } from "@/components/GameFilters";
+import { PageHeading } from "@/components/PageHeading";
 import { getOptionalUser } from "@/lib/auth/require";
 import { fetchUpcomingGames } from "@/lib/games/queries";
 import {
@@ -57,14 +59,26 @@ export default async function HomePage({
 
   return (
     <>
-      <header className="page-header">
-        <h1 className="font-display page-heading text-[var(--acid)]">
-          {uiCopy.feed.title}
-        </h1>
-        <p className="text-[var(--fg-dim)]">{uiCopy.feed.subtitle}</p>
+      <div className="feed-backdrop" aria-hidden>
+        <Image
+          src="/images/art/kollwitz-weavers.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+        />
+      </div>
+      <header className="page-header page-header--art">
+        <div>
+          <PageHeading {...uiCopy.feed.heading} />
+          <p className="page-lede">{uiCopy.feed.subtitle}</p>
+        </div>
+        <p className="placard">
+          <span className="placard-artist">{uiCopy.feed.artCredit.artist}</span>
+          <span className="placard-work">{uiCopy.feed.artCredit.work}</span>
+        </p>
       </header>
-      <hr className="barcode" />
-      <Suspense fallback={<p className="text-[var(--fg-dim)]">Loading…</p>}>
+      <Suspense fallback={<p className="muted">Loading…</p>}>
         <GameFilters isAuthed={!!user} />
       </Suspense>
       <GameFeed games={games} viewerTimezone={timezone} />

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CardHero } from "@/components/CardHero";
-import { accentCssVar, findActivity, findGame } from "@/lib/games/catalogue";
+import { formatInTimeZone } from "date-fns-tz";
+import { findActivity } from "@/lib/games/catalogue";
 import { GameName } from "@/components/GameName";
 import { LocalTime } from "@/components/LocalTime";
 import { SlotGrid } from "@/components/SlotGrid";
@@ -25,60 +25,56 @@ function statusClass(status: string): string {
   }
 }
 
+/** One game in the feed, laid out like a printed handbill: date block, then the details. */
 export function GameCard({ game, viewerTimezone }: Props) {
-  const gameDef = findGame(game.game_slug);
   const activity = findActivity(game.game_slug, game.activity_slug);
-  const accent = gameDef?.accent ?? "acid";
-  const heroSrc = activity?.heroSrc;
   const titleId = `session-${game.id}-title`;
+  const starts = new Date(game.starts_at);
+  // Formatted in an explicit timezone, so server and browser always agree.
+  const at = (pattern: string) => formatInTimeZone(starts, viewerTimezone, pattern);
 
   return (
-    <article className="session-card card">
+    <article className="session-card">
       <Link
         href={`/games/${game.id}`}
         className="session-card-link"
         aria-labelledby={titleId}
       >
-        {heroSrc ? (
-          <CardHero src={heroSrc} accent={accent} />
-        ) : (
-          <AccentBar colour={accentCssVar(accent)} />
-        )}
+        <span className="session-card-date" aria-hidden>
+          <span className="session-card-date-small">{at("EEE")}</span>
+          <span className="session-card-date-day">{at("d")}</span>
+          <span className="session-card-date-small">
+            {at("MMM")} · {at("HH:mm")}
+          </span>
+        </span>
 
         <div className="session-card-body">
-          <h2 id={titleId} className="session-card-title font-display">
+          <div className="session-card-meta-row">
+            <p className="session-card-game-meta">
+              <GameName gameSlug={game.game_slug} />
+              {activity && (
+                <>
+                  <span aria-hidden> · </span>
+                  <span>{activity.name}</span>
+                </>
+              )}
+            </p>
+            <span className={`status-pill ${statusClass(game.status)}`}>
+              {statusLabel(game.status)}
+            </span>
+          </div>
+
+          <h2 id={titleId} className="session-card-title">
             {game.title}
           </h2>
 
           <p className="session-card-schedule">
-            <span className="session-card-label font-label">
-              {uiCopy.sessionCard.starts}
-            </span>
             <LocalTime
               iso={game.starts_at}
               timezone={viewerTimezone}
               variant="inline"
             />
           </p>
-
-          <div className="session-card-meta-row">
-            <p className="session-card-game-meta">
-              {gameDef && <GameName gameSlug={game.game_slug} size={18} />}
-              {activity && (
-                <>
-                  <span aria-hidden className="session-card-meta-sep">
-                    ·
-                  </span>
-                  <span>{activity.name}</span>
-                </>
-              )}
-            </p>
-            <span
-              className={`status-pill session-card-status ${statusClass(game.status)}`}
-            >
-              {statusLabel(game.status)}
-            </span>
-          </div>
 
           <p className="session-card-host">
             {uiCopy.sessionCard.hostedBy}{" "}
@@ -88,25 +84,14 @@ export function GameCard({ game, viewerTimezone }: Props) {
                 : game.creator.display_name}
             </span>
           </p>
+
+          <SlotGrid
+            maxPlayers={game.max_players}
+            rsvps={game.rsvps}
+            variant="card"
+          />
         </div>
       </Link>
-      <div className="session-card-crew">
-        <SlotGrid
-          maxPlayers={game.max_players}
-          rsvps={game.rsvps}
-          variant="card"
-        />
-      </div>
     </article>
-  );
-}
-
-function AccentBar({ colour }: { colour: string }) {
-  return (
-    <div
-      className="card-accent"
-      style={{ background: colour }}
-      aria-hidden
-    />
   );
 }
