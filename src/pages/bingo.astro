@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import Canvas from '../layouts/Canvas.astro';
+import Masthead from '../components/canvas/Masthead.astro';
+import Placard from '../components/canvas/Placard.astro';
+import { art } from '../data/art.ts';
+import { DISCORD_INVITE } from '../constants.ts';
+import '../styles/bingo.css';
+---
+
+<Canvas
+  title="Game Awards 2026 Bingo | Direct Action"
+  description="Get your own Game Awards 2026 bingo card for the Direct Action watch-along. Put your name in, get a card, shout BINGO in Discord."
+>
+  <main id="main" class="join join--page bingo">
+    <Image class="join-art" src={art.morris.src} alt="" widths={[960, 1920]} sizes="124vw" loading="eager" />
+    <Masthead overlay />
+    <div class="wrap">
+      <!-- The whole game sits on one sheet of paper: name form first, then the card. -->
+      <section class="bingo-sheet" aria-labelledby="bingo-title">
+        <h1 class="display display--xl" id="bingo-title">Game Awards <em>bingo</em></h1>
+
+        <form class="bingo-form" id="bingo-form" autocomplete="off">
+          <label for="bingo-name" class="bingo-form-label">Your name</label>
+          <div class="bingo-form-row">
+            <input
+              id="bingo-name"
+              name="name"
+              type="text"
+              maxlength="40"
+              required
+              placeholder="e.g. Thom"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn bingo-go">Get my card</button>
+          </div>
+        </form>
+
+        <div class="bingo-card-wrap" id="bingo-card-wrap" hidden>
+          <div class="bingo-card-head">
+            <div>
+              <p class="bingo-card-owner" id="bingo-owner"></p>
+              <p class="bingo-card-code">Card <span id="bingo-code"></span></p>
+            </div>
+            <p class="bingo-count" id="bingo-count" aria-live="polite"></p>
+          </div>
+
+          <div class="bingo-banner" id="bingo-banner" role="status" hidden>
+            <strong>BINGO!</strong>
+          </div>
+
+          <div class="bingo-grid" id="bingo-grid" role="group" aria-label="Bingo card. Tap a square when it happens."></div>
+
+          <div class="bingo-actions">
+            <button type="button" class="bingo-btn" id="bingo-copy-link">Copy link to my card</button>
+            <button type="button" class="bingo-btn" id="bingo-clear">Clear</button>
+            <span class="bingo-toast" id="bingo-toast" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <p class="bingo-footer-note">
+          Not in the server yet? <a href={DISCORD_INVITE} class="text-link" rel="noopener noreferrer">Join the Discord</a> and come watch with us.
+        </p>
+      </section>
+      <Placard artwork={art.morris} boxed />
+    </div>
+  </main>
+</Canvas>
+
+<script>
+  import { buildCard, completedLines, CENTRE_INDEX, normaliseName, type Card } from '../lib/bingo';
+  import { TGA_BINGO, TGA_BINGO_POOL } from '../data/tga-bingo';
+
+  const STORAGE_PREFIX = `${TGA_BINGO.salt}-bingo`;
+  const LAST_NAME_KEY = `${STORAGE_PREFIX}:last-name`;
+  const marksKey = (name: string) => `${STORAGE_PREFIX}:marks:${normaliseName(name)}`;
+
+  const form = document.getElementById('bingo-form') as HTMLFormElement;
+  const input = document.getElementById('bingo-name') as HTMLInputElement;
+  const wrap = document.getElementById('bingo-card-wrap') as HTMLElement;
+  const grid = document.getElementById('bingo-grid') as HTMLElement;
+  const owner = document.getElementById('bingo-owner') as HTMLElement;
+  const codeEl = document.getElementById('bingo-code') as HTMLElement;
+  const countEl = document.getElementById('bingo-count') as HTMLElement;
+  const banner = document.getElementById('bingo-banner') as HTMLElement;
+  const toast = document.getElementById('bingo-toast') as HTMLElement;
+
+  let currentName = '';
+  let card: Card | null = null;
+  let marked = new Set<number>();
+
+  function safeStorage<T>(fn: () => T, fallback: T): T {
+    try {
+      return fn();
+    } catch {
+      return fallback;
+    }
+  }
+
+  function loadMarks(name: string): Set<number> {
+    const raw = safeStorage(() => localStorage.getItem(marksKey(name)), null);
+    const list: unknown = raw ? safeStorage(() => JSON.parse(raw), []) : [];
+    const set = new Set<number>(Array.isArray(list) ? list.filter((n) => Number.isInteger(n) && n >= 0 && n < 25) : []);
+    set.add(CENTRE_INDEX);
+    return set;
+  }
+
+  function saveMarks() {
+    safeStorage(() => localStorage.setItem(marksKey(currentName), JSON.stringify([...marked])), undefined);
+  }
+
+  function cardUrl(name: string): string {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('name', name);
+    return url.toString();
+  }
+
+  function render() {
+    if (!card) return;
+    grid.replaceChildren(
+      ...card.cells.map((text, i) => {
+        const isFree = i === CENTRE_INDEX;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'bingo-cell';
+        cell.dataset.index = String(i);
+        if (isFree) {
+          cell.classList.add('is-free');
+          cell.disabled = true;
+          const tag = document.createElement('span');
+          tag.className = 'bingo-free-tag';
+          tag.textContent = 'Free';
+          cell.append(tag);
+        }
+        const label = document.createElement('span');
+        label.className = 'bingo-cell-text';
+        label.textContent = text;
+        cell.append(label);
+        return cell;
+      })
+    );
+    update();
+  }
+
+  function update() {
+    if (!card) return;
+    const lines = completedLines(marked);
+    const winning = new Set(lines.flat());
+    for (const cell of grid.querySelectorAll<HTMLButtonElement>('.bingo-cell')) {
+      const i = Number(cell.dataset.index);
+      const on = marked.has(i);
+      cell.classList.toggle('is-marked', on);
+      cell.classList.toggle('is-winning', winning.has(i));
+      if (i !== CENTRE_INDEX) cell.setAttribute('aria-pressed', String(on));
+    }
+    const ticked = marked.size - 1;
+    countEl.textContent = `${ticked}/24 ticked`;
+    banner.hidden = lines.length === 0;
+  }
+
+  function showCard(name: string, { pushUrl, remember }: { pushUrl: boolean; remember: boolean }) {
+    const trimmed = name.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!trimmed) return;
+    currentName = trimmed;
+    card = buildCard(trimmed, TGA_BINGO_POOL, TGA_BINGO.freeSpace, TGA_BINGO.salt);
+    marked = loadMarks(trimmed);
+    owner.textContent = `${trimmed}'s card`;
+    codeEl.textContent = `#${card.code}`;
+    input.value = trimmed;
+    wrap.hidden = false;
+    if (remember) safeStorage(() => localStorage.setItem(LAST_NAME_KEY, trimmed), undefined);
+    if (pushUrl) history.replaceState(null, '', cardUrl(trimmed));
+    render();
+  }
+
+  let toastTimer: number | undefined;
+  function flash(message: string) {
+    toast.textContent = message;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => (toast.textContent = ''), 2500);
+  }
+
+  async function copy(text: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(done);
+    } catch {
+      window.prompt('Copy this:', text);
+    }
+  }
+
+  grid.addEventListener('click', (e) => {
+    const cell = (e.target as HTMLElement).closest<HTMLButtonElement>('.bingo-cell');
+    if (!cell || cell.disabled) return;
+    const i = Number(cell.dataset.index);
+    if (marked.has(i)) marked.delete(i);
+    else marked.add(i);
+    saveMarks();
+    update();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    showCard(input.value, { pushUrl: true, remember: true });
+  });
+
+  document.getElementById('bingo-copy-link')?.addEventListener('click', () => copy(cardUrl(currentName), 'Link copied.'));
+  document.getElementById('bingo-clear')?.addEventListener('click', () => {
+    if (!window.confirm('Clear all your marks on this card?')) return;
+    marked = new Set([CENTRE_INDEX]);
+    saveMarks();
+    update();
+  });
+
+  const fromUrl = new URLSearchParams(window.location.search).get('name');
+  const fromStorage = safeStorage(() => localStorage.getItem(LAST_NAME_KEY), null);
+  // A shared link shows that person's card without making it "yours" on this device.
+  if (fromUrl) showCard(fromUrl, { pushUrl: false, remember: false });
+  else if (fromStorage) showCard(fromStorage, { pushUrl: true, remember: true });
+</script>

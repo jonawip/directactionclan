@@ -1,0 +1,320 @@
+/* ============ GAME AWARDS BINGO ============
+ * One paper sheet on the Morris textile: name form, then the card.
+ * Squares are ticked in ink; a finished line turns red.
+ * Class and id names are relied on by the script in bingo.astro.
+ */
+
+.bingo [hidden] {
+  display: none !important;
+}
+
+.bingo-sheet {
+  --paper-light: #f4ead6;
+  --paper-dark: #ded0b4;
+  width: min(100%, var(--content-lg));
+  margin-inline: auto;
+  padding: var(--lay-md);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.bingo-sheet .display em {
+  color: var(--vermilion-deep);
+}
+
+/* ---- name form ---- */
+
+.bingo-form {
+  margin-top: var(--sp-xl);
+}
+
+.bingo-form-label,
+.bingo-card-code,
+.bingo-count,
+.bingo-btn,
+.bingo-free-tag {
+  font-family: var(--font-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bingo-form-label {
+  display: block;
+  margin-bottom: var(--sp-sm);
+  font-size: 1.25rem;
+  color: var(--ink-dim);
+}
+
+.bingo-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-md);
+  align-items: stretch;
+}
+
+.bingo-form input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0 var(--sp-md);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  background: var(--paper-light);
+  color: var(--ink);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+.bingo-form input::placeholder {
+  color: var(--ink-dim);
+  opacity: 0.7;
+}
+
+.bingo-sheet :focus-visible {
+  outline-color: var(--ink);
+}
+
+.bingo-go {
+  cursor: pointer;
+}
+
+/* ---- card ---- */
+
+.bingo-card-wrap {
+  margin-top: var(--lay-md);
+  padding-top: var(--sp-lg);
+  border-top: 2px solid var(--ink);
+}
+
+.bingo-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-md);
+}
+
+.bingo-card-head p {
+  margin: 0;
+}
+
+.bingo-card-owner {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.bingo-card-code,
+.bingo-count {
+  font-size: 1.125rem;
+  color: var(--ink-dim);
+}
+
+.bingo-count {
+  white-space: nowrap;
+  color: var(--vermilion-deep);
+}
+
+/* A rubber stamp across the top of the card. */
+.bingo-banner {
+  display: flex;
+  justify-content: center;
+  margin: var(--sp-md) 0 var(--sp-lg);
+}
+
+.bingo-banner strong {
+  padding: 0.12em 0.5em 0;
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--vermilion-deep);
+  border: 5px solid var(--vermilion-deep);
+  transform: rotate(-3deg);
+}
+
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  gap: 1px;
+}
+
+.bingo-cell {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  background: var(--paper-light);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.bingo-cell-text {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.bingo-cell:hover {
+  background: var(--paper-dark);
+}
+
+.bingo-cell.is-marked {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The centre square is given, so it reads as printed rather than ticked. */
+.bingo-cell.is-free,
+.bingo-cell.is-free.is-marked {
+  cursor: default;
+  background: var(--paper-dark);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bingo-free-tag {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--vermilion-deep);
+}
+
+.bingo-cell.is-winning,
+.bingo-cell.is-free.is-winning {
+  background: var(--vermilion-deep);
+  color: var(--paper);
+}
+
+.bingo-cell.is-winning .bingo-free-tag {
+  color: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bingo-cell.is-winning {
+    animation: bingo-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bingo-pulse {
+  from {
+    box-shadow: inset 0 0 0 0 var(--paper);
+  }
+  to {
+    box-shadow: inset 0 0 0 3px var(--paper);
+  }
+}
+
+/* ---- actions ---- */
+
+.bingo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-sm) var(--sp-md);
+  margin-top: var(--sp-lg);
+}
+
+.bingo-btn {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem 0.45rem;
+  font-size: 1.125rem;
+  line-height: 1;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 30px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.bingo-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bingo-toast {
+  font-style: italic;
+  color: var(--vermilion-deep);
+}
+
+.bingo-footer-note {
+  max-width: 36rem;
+  margin: var(--sp-xl) 0 0;
+  color: var(--ink-dim);
+}
+
+.bingo-footer-note .text-link {
+  color: var(--ink);
+}
+
+.bingo-footer-note .text-link:hover {
+  color: var(--vermilion-deep);
+}
+
+/* ---- smaller screens ---- */
+
+@media (max-width: 720px) {
+  .bingo-cell {
+    font-size: 0.8125rem;
+    padding: 6px;
+  }
+}
+
+@media (max-width: 767px) {
+  .bingo-sheet {
+    padding: var(--sp-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  /* Give the grid every pixel: squares need room for two or three lines of text. */
+  .bingo-sheet {
+    padding: var(--sp-lg) var(--sp-sm);
+  }
+
+  .bingo-sheet > .display,
+  .bingo-form,
+  .bingo-footer-note {
+    padding-inline: var(--sp-sm);
+  }
+
+  .bingo-cell {
+    aspect-ratio: auto;
+    min-height: 92px;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    padding: 4px 2px;
+    letter-spacing: -0.01em;
+  }
+
+  .bingo-free-tag {
+    font-size: 0.6875rem;
+  }
+
+  .bingo-go {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
