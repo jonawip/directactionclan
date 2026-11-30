@@ -26,11 +26,40 @@ const body = Spectral({
   style: ["normal", "italic"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://games.directaction.monster";
+
+const description = "Post a game and find a crew from the Direct Action Discord.";
+
+// Share card: the Kollwitz backdrop with the headline, rendered at 1200x630.
+const shareImage = {
+  url: "/images/og/direct-action-games.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Direct Action Games. Post a game. Find a crew. Over Käthe Kollwitz's March of the Weavers.",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Direct Action Games",
-  description: "Post games and join your clan's sessions",
+  description,
   icons: {
     icon: "/images/brand/da-logo.svg",
+  },
+  openGraph: {
+    title: "Direct Action Games",
+    description,
+    url: siteUrl,
+    siteName: "Direct Action Games",
+    locale: "en_GB",
+    type: "website",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Direct Action Games",
+    description,
+    images: [shareImage],
   },
 };
 

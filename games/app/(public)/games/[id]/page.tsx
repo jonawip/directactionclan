@@ -42,10 +42,18 @@ export async function generateMetadata({
     .filter(Boolean)
     .join(" · ");
 
+  // Game art where the activity has some, otherwise the site's share card.
   const heroPath = activity?.heroSrc;
   const images = heroPath
     ? [{ url: `${siteUrl}${heroPath}`, alt: game.title }]
-    : undefined;
+    : [
+        {
+          url: `${siteUrl}/images/og/direct-action-games.jpg`,
+          width: 1200,
+          height: 630,
+          alt: "Direct Action Games. Post a game. Find a crew.",
+        },
+      ];
 
   return {
     title,
@@ -58,10 +66,10 @@ export async function generateMetadata({
       images,
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: images?.map((i) => i.url),
+      images: images.map((i) => i.url),
     },
   };
 }

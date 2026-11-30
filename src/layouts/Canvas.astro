@@ -11,7 +11,10 @@ interface Props {
 const { title, description, schema } = Astro.props;
 
 const canonicalHref = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
-const ogImageHref = Astro.site ? new URL('/da-logo.svg', Astro.site).href : null;
+// Share card: the Munch hero with the headline, rendered at 1200x630.
+const ogImageHref = Astro.site ? new URL('/og/direct-action.jpg', Astro.site).href : null;
+const ogImageAlt =
+  'Direct Action. We play video games together. Solidarity forever. Over Edvard Munch’s Workers on Their Way Home.';
 const schemaItems = Array.isArray(schema) ? schema : schema ? [schema] : [];
 const pageSchema = canonicalHref
   ? [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalHref }]
@@ -37,11 +40,15 @@ const fullSchema = [...pageSchema, ...schemaItems];
     <meta property="og:site_name" content="Direct Action" />
     {canonicalHref && <meta property="og:url" content={canonicalHref} />}
     {ogImageHref && <meta property="og:image" content={ogImageHref} />}
-    {ogImageHref && <meta property="og:image:alt" content="Direct Action logo" />}
+    {ogImageHref && <meta property="og:image:type" content="image/jpeg" />}
+    {ogImageHref && <meta property="og:image:width" content="1200" />}
+    {ogImageHref && <meta property="og:image:height" content="630" />}
+    {ogImageHref && <meta property="og:image:alt" content={ogImageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImageHref && <meta name="twitter:image" content={ogImageHref} />}
+    {ogImageHref && <meta name="twitter:image:alt" content={ogImageAlt} />}
     {canonicalHref && <link rel="canonical" href={canonicalHref} />}
     {fullSchema.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(fullSchema)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

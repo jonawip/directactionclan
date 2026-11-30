@@ -131,6 +131,21 @@ body.canvas::after {
   inset: 0 0 auto 0;
 }
 
+/* Paintings are often lightest at the top (sky), so the nav gets its own shade. */
+.masthead--overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -4rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(18, 16, 14, 0.88) 0%, rgba(18, 16, 14, 0.55) 55%, rgba(18, 16, 14, 0) 100%);
+}
+
+.masthead--overlay .wordmark,
+.masthead--overlay nav a {
+  text-shadow: 0 1px 12px rgba(18, 16, 14, 0.8);
+}
+
 .wordmark {
   font-family: var(--font-label);
   font-size: 1.75rem;
@@ -340,34 +355,27 @@ body.canvas::after {
   overflow: hidden;
 }
 
+/* The painting fills the hero, centred. The scrim below darkens only the
+ * corner the headline sits in, so the picture itself stays whole. */
 .hero-art {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 72%;
+  inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 40%;
+  object-position: 50% 35%;
   z-index: -2;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(0deg, transparent 0%, #000 22%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(0deg, transparent 0%, #000 22%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-art {
-    animation: drift 40s ease-in-out infinite alternate;
-  }
-
-  @keyframes drift {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(1.06) translateX(-1%);
-    }
-  }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--ground) 0%, rgba(18, 16, 14, 0.7) 30%, rgba(18, 16, 14, 0) 62%),
+    linear-gradient(90deg, rgba(18, 16, 14, 0.75) 0%, rgba(18, 16, 14, 0.35) 45%, rgba(18, 16, 14, 0) 70%);
 }
 
 .hero-inner {
@@ -879,6 +887,11 @@ body.canvas::after {
     object-position: 50% 35%;
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
     mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
+  }
+
+  /* The text sits below the picture on phones, so no side shading. */
+  .hero::before {
+    display: none;
   }
 
   .hero-inner {
