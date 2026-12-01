@@ -136,7 +136,8 @@ import '../styles/bingo.css';
         }
         const label = document.createElement('span');
         label.className = 'bingo-cell-text';
-        label.textContent = text;
+        // A zero-width space after each slash lets "Fog Machine/Pyro" wrap in a narrow square.
+        label.textContent = text.replace(/\//g, '/​');
         cell.append(label);
         return cell;
       })
