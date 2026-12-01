@@ -168,12 +168,13 @@ body.canvas::after {
   mask: url('/da-logo.svg') center / contain no-repeat;
 }
 
-.masthead nav {
+.nav-row {
   display: flex;
   gap: var(--sp-xl);
 }
 
-.masthead nav a {
+.nav-row a,
+.nav-menu summary {
   font-family: var(--font-label);
   font-size: 1.25rem;
   letter-spacing: 0.1em;
@@ -184,9 +185,97 @@ body.canvas::after {
   border-bottom: 2px solid transparent;
 }
 
-.masthead nav a:hover,
-.masthead nav a[aria-current='page'] {
+.nav-row a:hover,
+.nav-row a[aria-current='page'] {
   border-bottom-color: var(--vermilion);
+}
+
+/* Phone menu: hidden on wide screens. */
+.nav-menu {
+  display: none;
+}
+
+.nav-menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.5rem 1rem 0.4rem;
+  border: 1px solid var(--bone);
+  border-radius: 30px;
+  line-height: 1;
+}
+
+.nav-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-menu .nav-menu-close,
+.nav-menu[open] .nav-menu-open {
+  display: none;
+}
+
+.nav-menu[open] .nav-menu-close {
+  display: inline;
+}
+
+.nav-menu[open] summary {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* The list drops down as a sheet of paper with a torn bottom edge,
+ * like the paper sections. It grows with however many links there are. */
+.nav-menu nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: var(--sp-xs) var(--sp-lg) var(--sp-md);
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+}
+
+.nav-menu nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 34px;
+  background: var(--paper);
+  filter: url(#tear);
+}
+
+.nav-menu ul {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-menu li + li {
+  border-top: 1px solid var(--hair-ink);
+}
+
+.nav-menu nav a {
+  display: block;
+  padding: var(--sp-md) 0 calc(var(--sp-md) - 0.15em);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.nav-menu nav a[aria-current='page'] {
+  font-style: italic;
+  color: var(--vermilion-deep);
 }
 
 /* ---------- Shared pieces ---------- */
@@ -860,21 +949,22 @@ body.canvas::after {
     width: min(100% - 2 * var(--sp-md), var(--content-xl));
   }
 
+  /* Phones: the row gives way to the Menu button. */
   .masthead {
     padding: var(--sp-md);
     gap: var(--sp-md);
   }
 
-  .masthead nav {
-    gap: var(--sp-md);
-  }
-
-  .masthead nav a {
-    font-size: 1.0625rem;
-  }
-
-  .masthead nav .optional {
+  .nav-row {
     display: none;
+  }
+
+  .nav-menu {
+    display: block;
+  }
+
+  .nav-menu summary {
+    font-size: 1.125rem;
   }
 
   .wordmark {

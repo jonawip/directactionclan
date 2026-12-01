@@ -8,7 +8,14 @@ interface Props {
 
 const { overlay = false } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
-const current = (p: string) => (pathname === p ? 'page' : undefined);
+
+const links = [
+  { label: 'Values', href: '/doctrine' },
+  { label: 'Games', href: '/rotation' },
+  { label: 'Sessions', href: GAMES_SITE_URL, external: true },
+  { label: 'Join', href: '/join' }
+];
+const current = (href: string) => (pathname === href ? 'page' : undefined);
 ---
 
 <div class:list={['masthead', overlay && 'masthead--overlay']}>
@@ -16,10 +23,55 @@ const current = (p: string) => (pathname === p ? 'page' : undefined);
     <span class="mark" aria-hidden="true"></span>
     Direct Action
   </a>
-  <nav aria-label="Site">
-    <a href="/doctrine" aria-current={current('/doctrine')}>Values</a>
-    <a class="optional" href="/rotation" aria-current={current('/rotation')}>Games</a>
-    <a class="optional" href={GAMES_SITE_URL} rel="noopener noreferrer">Sessions</a>
-    <a href="/join" aria-current={current('/join')}>Join</a>
+
+  <!-- Wide screens: links in a row. -->
+  <nav class="nav-row" aria-label="Site">
+    {
+      links.map((l) => (
+        <a href={l.href} aria-current={current(l.href)} rel={l.external ? 'noopener noreferrer' : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
   </nav>
+
+  <!-- Phones: a Menu button that opens the same links as a list. -->
+  <details class="nav-menu">
+    <summary>
+      <span class="nav-menu-open">Menu</span>
+      <span class="nav-menu-close">Close</span>
+    </summary>
+    <nav aria-label="Site">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={current(l.href)} rel={l.external ? 'noopener noreferrer' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </details>
 </div>
+
+<script>
+  // Close the phone menu on Escape or a tap outside it.
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.nav-menu');
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    menus.forEach((m) => {
+      if (m.open) {
+        m.open = false;
+        m.querySelector('summary')?.focus();
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    menus.forEach((m) => {
+      if (m.open && !m.contains(e.target as Node)) m.open = false;
+    });
+  });
+</script>
