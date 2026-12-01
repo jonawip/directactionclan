@@ -54,6 +54,7 @@ import '../styles/bingo.css';
           <div class="bingo-actions">
             <button type="button" class="bingo-btn" id="bingo-copy-link">Copy link to my card</button>
             <button type="button" class="bingo-btn" id="bingo-clear">Clear</button>
+            <button type="button" class="bingo-btn" id="bingo-forget">Not you?</button>
             <span class="bingo-toast" id="bingo-toast" aria-live="polite"></span>
           </div>
         </div>
@@ -161,7 +162,13 @@ import '../styles/bingo.css';
     banner.hidden = lines.length === 0;
   }
 
-  function showCard(name: string, { pushUrl, remember }: { pushUrl: boolean; remember: boolean }) {
+  // The address bar stays plain /bingo for your own card, so names never end up in
+  // browser history or autocomplete. Only "Copy link" makes a link with a name in it.
+  function clearUrl() {
+    if (window.location.search) history.replaceState(null, '', window.location.pathname);
+  }
+
+  function showCard(name: string, { cleanUrl, remember }: { cleanUrl: boolean; remember: boolean }) {
     const trimmed = name.trim().replace(/\s+/g, ' ').slice(0, 40);
     if (!trimmed) return;
     currentName = trimmed;
@@ -172,8 +179,22 @@ import '../styles/bingo.css';
     input.value = trimmed;
     wrap.hidden = false;
     if (remember) safeStorage(() => localStorage.setItem(LAST_NAME_KEY, trimmed), undefined);
-    if (pushUrl) history.replaceState(null, '', cardUrl(trimmed));
+    if (cleanUrl) clearUrl();
     render();
+  }
+
+  // Forget the remembered name on this device and go back to an empty form.
+  // Ticks stay saved under that name, so typing it again brings them back.
+  function forgetName() {
+    safeStorage(() => localStorage.removeItem(LAST_NAME_KEY), undefined);
+    card = null;
+    currentName = '';
+    marked = new Set();
+    grid.replaceChildren();
+    wrap.hidden = true;
+    input.value = '';
+    clearUrl();
+    input.focus();
   }
 
   let toastTimer: number | undefined;
@@ -204,8 +225,10 @@ import '../styles/bingo.css';
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    showCard(input.value, { pushUrl: true, remember: true });
+    showCard(input.value, { cleanUrl: true, remember: true });
   });
+
+  document.getElementById('bingo-forget')?.addEventListener('click', forgetName);
 
   document.getElementById('bingo-copy-link')?.addEventListener('click', () => copy(cardUrl(currentName), 'Link copied.'));
   document.getElementById('bingo-clear')?.addEventListener('click', () => {
@@ -218,6 +241,6 @@ import '../styles/bingo.css';
   const fromUrl = new URLSearchParams(window.location.search).get('name');
   const fromStorage = safeStorage(() => localStorage.getItem(LAST_NAME_KEY), null);
   // A shared link shows that person's card without making it "yours" on this device.
-  if (fromUrl) showCard(fromUrl, { pushUrl: false, remember: false });
-  else if (fromStorage) showCard(fromStorage, { pushUrl: true, remember: true });
+  if (fromUrl) showCard(fromUrl, { cleanUrl: false, remember: false });
+  else if (fromStorage) showCard(fromStorage, { cleanUrl: true, remember: true });
 </script>
